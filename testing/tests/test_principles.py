@@ -29,9 +29,20 @@ def test_addition_overcomplecated():
             assert add(-i,j) == sum([-i,j])
             assert add(i, -j) == sum([i,-j])
             assert add(-i,-j) == sum([-i,-j])
-
+            
+def test_addition_reasonable():
+    assert add(2,2) == 4
+    assert add(0,0) == 0
+    assert add(6,7) == 13
+    assert add(-6,-7) == -13
+    assert add(6,-7) == -1
+    assert add(-7,0) == -7
+    assert add(7, 0) == 7
+    print("Test ADDITION REASENOBLE PASS")
+    
 if __name__ == "__main__":
     test_addition()
     test_addition_with_bug()
     test_addition_duplicated()
     #test_addition_overcomplecated()
+    test_addition_reasonable()
