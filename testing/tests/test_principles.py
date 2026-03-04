@@ -40,9 +40,16 @@ def test_addition_reasonable():
     assert add(7, 0) == 7
     print("Test ADDITION REASENOBLE PASS")
     
+def test_addition_commutative():
+    #can be in previous test but logically separated
+    assert add(7, -6) == 1
+    assert add(-6,7) == 1
+    print("Test ADDITION COMMUNITATIVE PASS")
+    
 if __name__ == "__main__":
     test_addition()
     test_addition_with_bug()
     test_addition_duplicated()
     #test_addition_overcomplecated()
     test_addition_reasonable()
+    test_addition_commutative()
