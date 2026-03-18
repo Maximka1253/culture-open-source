@@ -1,14 +1,14 @@
 .PHONY: create-practice remove-practice
 
 create-practice:
-indef NAME
+ifndef NAME
 	$(error NAME is not defined)
 endif
 	mkdir -p $(NAME)
-
+	cp PracticeMakefile $(NAME)/Makefile
 
 remove-practice:
-indef NAME
+ifndef NAME
 	$(error NAME is not defined)
 endif
 	rm -rf $(NAME)
