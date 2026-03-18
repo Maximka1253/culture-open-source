@@ -1,7 +1,14 @@
 .PHONY: create-practice remove-practice
 
 create-practice:
-	mkdir -p makedemo
+indef NAME
+	$(error NAME is not defined)
+endif
+	mkdir -p $(NAME)
+
 
 remove-practice:
-	rm -rf makedemo
+indef NAME
+	$(error NAME is not defined)
+endif
+	rm -rf $(NAME)
