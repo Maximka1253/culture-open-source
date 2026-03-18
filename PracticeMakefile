@@ -1,19 +1,17 @@
-.PHONY: create-structure install-dep install test-pytest
+.PHONY: create-structure install test
 
 create-structure:
 	mkdir -p src tests docs
-	touch src/.gitkeep tests/.gitkeep
-	touch docs/DOMAIN.md README.md .gitignore
-	touch setup.py requirements.txt
-
-install-dep:
-	pip install -r requirements.txt
+	touch {src,tests}/.gitkeep
+	touch docs/DOMAIN.md README.md .gitignore setup.py requirements.txt
 
 install:
+	pip install pipreqs
+	pipreqs . --force --ignore tests,docs
+	pip install -r requirements.txt
 	pip install -e .
 
-test-pytest:
+test:
 	python3 -m pytest
 
-test:
-	install-dep install test-pytest
+all: create-structure install test
