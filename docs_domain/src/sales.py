@@ -1,19 +1,5 @@
 # TODO refactor this module using buisness logic names
 
-
-def _row(x):
-    # x is one line from file
-    p = x.strip().split(",")  # split by comma
-    if len(p) != 4:  # if line is bad
-        return None  # return nothing
-
-    n = p[0]  # product name
-    c = p[1]  # product category
-    a = float(p[2])  # price of one item
-    q = int(p[3])  # amount of items
-
-    return {"n": n, "c": c, "a": a, "q": q}  # make dict
-
 def _parse_record(line: str):
     sale = line.strip().split(",")
     if len(sale) != 4:  # according specs all sales have 4 cols
@@ -21,8 +7,12 @@ def _parse_record(line: str):
 
     product_name = sale[0]
     category = sale[1]
-    unit_price = float(sale[2])
-    quantity = int(sale[3])
+    try:
+        unit_price = float(sale[2])
+        quantity = int(sale[3])
+        if quantity != (sale[3]):
+            return None
+    except: ValueError
 
     return {"product_name": product_name,
             "category": category,
@@ -36,7 +26,7 @@ def read_data(path):
     res = []  # final list
     with open(path, "r", encoding="utf-8") as f:  # open file
         for x in f:  # go over lines
-            r = _row(x)  # convert line to dict
+            r = _parse_record(x)  # convert line to dict
             if r is not None:  # if parsing was ok
                 res.append(r)  # add to result
     return res  # return result
