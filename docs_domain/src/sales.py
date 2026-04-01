@@ -14,6 +14,23 @@ def _row(x):
 
     return {"n": n, "c": c, "a": a, "q": q}  # make dict
 
+def _parse_record(line: str):
+    sale = line.strip().split(",")
+    if len(sale) != 4:  # according specs all sales have 4 cols
+        return None
+
+    product_name = sale[0]
+    category = sale[1]
+    unit_price = float(sale[2])
+    quantity = int(sale[3])
+
+    return {"product_name": product_name,
+            "category": category,
+            "unit_price": unit_price,
+            "quantity": quantity
+        }
+
+
 
 def read_data(path):
     res = []  # final list
