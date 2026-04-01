@@ -1,17 +1,15 @@
-.PHONY: create-structure test-pytest install-dep install test
+.PHONY: create-practice remove-practice
 
-create-structure:
-	mkdir -p src tests docs
-	touch README.md requirements.txt setup.py
-	touch src/.gitkeep tests/.gitkeep docs/DOMAIN.md
+create-practice:
+ifndef NAME
+	$(error NAME is not defined)
+endif
+	mkdir -p $(NAME)
+	cp PracticeMakefile $(NAME)/Makefile
 
-install-dep:
-	pip install -r requirements.txt
+remove-practice:
+ifndef NAME
+	$(error NAME is not defined)
+endif
+	rm -rf $(NAME)
 
-install:
-	pip install -e .
-
-test-pytest:
-	pytest
-
-test: install-dep install test-pytest
