@@ -5,7 +5,6 @@ services:
       - "8001:8000"
     networks:
       - service-net
-
   order-service:
     build: ./order_service
     ports:
@@ -16,7 +15,24 @@ services:
       - product-service
     networks:
       - service-net
-
+  db:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d orders"]
+      interval: 5s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: orders
+    volumes:
+      - order-db:/var/lib/postgresql/data
+    networks:
+      - service-net
 
 networks:
   service-net:
@@ -24,3 +40,6 @@ networks:
     ipam:
       config:
         - subnet: 172.28.10.0/24
+
+volumes:
+  order-db:
