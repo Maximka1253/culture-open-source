@@ -1,17 +1,26 @@
-import os
+from contextlib import asynccontextmanager
+from datetime import datetime
 
 import httpx
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
+from .database import get_order, init_db, save_order
+from .settings import get_settings
 
-app = FastAPI(title="Order Service")
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    yield
 
-PRODUCT_SERVICE_URL = os.getenv(
-    "PRODUCT_SERVICE_URL",
-    "http://127.0.0.1:8001",
+app = FastAPI(
+    title="Order Service",
+    lifespan=lifespan,
 )
+
+
+settings = get_settings()
 
 
 class OrderRequest(BaseModel):
@@ -24,6 +33,15 @@ class OrderResponse(BaseModel):
     quantity: int
     unit_price: float
     total: float
+
+
+class StoredOrderResponse(BaseModel):
+    id: int
+    product_id: str
+    quantity: int
+    unit_price: float
+    total: float
+    created_at: datetime
 
 
 class ProductFromService(BaseModel):
@@ -50,6 +68,15 @@ async def create_order(order: OrderRequest) -> OrderResponse:
 
     total = product.price * order.quantity
 
+    order_id = save_order(
+        {
+            "product_id": product.id,
+            "quantity": order.quantity,
+            "unit_price": product.price,
+            "total": total,
+        }
+    )
+
     return OrderResponse(
         product_id=product.id,
         quantity=order.quantity,
@@ -57,9 +84,29 @@ async def create_order(order: OrderRequest) -> OrderResponse:
         total=total,
     )
 
+@app.get("/orders/{order_id}", response_model=StoredOrderResponse)
+def read_order(order_id: int) -> StoredOrderResponse:
+    saved_order = get_order(order_id)
+
+    if saved_order is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Order '{order_id}' was not found",
+        )
+
+    return StoredOrderResponse(
+        id=saved_order["id"],
+        product_id=saved_order["product_id"],
+        quantity=saved_order["quantity"],
+        unit_price=float(saved_order["unit_price"]),
+        total=float(saved_order["total"]),
+        created_at=saved_order["created_at"],
+    )
+
+
 
 async def fetch_product(product_id: str) -> ProductFromService:
-    url = f"{PRODUCT_SERVICE_URL}/products/{product_id}"
+    url = f"{settings.product_service_url}/products/{product_id}"
 
     try:
         async with httpx.AsyncClient(timeout=3.0) as client:
